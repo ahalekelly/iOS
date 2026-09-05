@@ -135,3 +135,6 @@ Apache-2.0
 The format and some content of this README.md comes from the [SwipeIt](https://github.com/ivanbruel/SwipeIt) project.
 
 [![Home Assistant - A project from the Open Home Foundation](https://www.openhomefoundation.org/badges/home-assistant.png)](https://www.openhomefoundation.org/)
+# Personal build
+
+This fork disables webpage Screen Time enforcement in the iPhone app. See [personal build instructions](PERSONAL_BUILD.md) for signing, limitations, and installation details.
