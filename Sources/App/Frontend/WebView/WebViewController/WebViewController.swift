@@ -223,6 +223,19 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
 
     static func makeWebViewConfiguration() -> WKWebViewConfiguration {
         let config = WKWebViewConfiguration()
+
+        // This personal build disables WebKit's webpage Screen Time enforcement.
+        guard let features = WKPreferences.perform(NSSelectorFromString("_features"))?
+            .takeUnretainedValue() as? [NSObject],
+            let screenTime = features.first(where: { $0.value(forKey: "key") as? String == "ScreenTimeEnabled" }) else {
+            fatalError("WebKit does not expose its ScreenTimeEnabled feature")
+        }
+        let selector = NSSelectorFromString("_setEnabled:forFeature:")
+        typealias SetFeature = @convention(c) (WKPreferences, Selector, Bool, NSObject) -> Void
+        let setFeature = unsafeBitCast(config.preferences.method(for: selector), to: SetFeature.self)
+        setFeature(config.preferences, selector, false, screenTime)
+        Current.Log.info("WebKit ScreenTimeEnabled disabled for this personal build")
+
         config.allowsInlineMediaPlayback = true
         // Avoid interrupting background audio when the frontend loads media-capable elements.
         config.mediaTypesRequiringUserActionForPlayback = Current.settingsStore
