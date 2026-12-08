@@ -248,7 +248,7 @@ public enum AppConstants {
 
     /// The App Group ID used by the app and extensions for sharing data.
     public static var AppGroupID: String {
-        "group.7cd82ee047dd88f7.1"
+        "group." + BundleID.lowercased()
     }
 
     public static var AppGroupContainer: URL {

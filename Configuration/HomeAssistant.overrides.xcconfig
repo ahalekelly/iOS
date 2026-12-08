@@ -1,2 +1,2 @@
-DEVELOPMENT_TEAM = H2N4RCT963
-PRODUCT_BUNDLE_IDENTIFIER = app.capricorn4412.twilight9602$(PROVISIONING_SUFFIX)
+// Personal build: bundle IDs under my own prefix. Build with DEVELOPMENT_TEAM=T3TBGN4UX7 (see PERSONAL_BUILD.md).
+BUNDLE_ID_PREFIX = com.akelly

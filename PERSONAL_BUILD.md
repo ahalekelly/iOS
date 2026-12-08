@@ -1,18 +1,19 @@
 # Personal iPhone build
 
-This build disables WebKit's `ScreenTimeEnabled` preference for the Home Assistant dashboard. It disables the webview's webpage blocking and usage integration, rather than exempting individual domains. It uses private APIs and is for personal sideloading. The preference was verified on iOS 26.6.1; the app stops with an error if WebKit does not expose it.
+This build disables WebKit's `ScreenTimeEnabled` preference for the Home Assistant dashboard, so the dashboard loads during Screen Time Downtime when the app is in Always Allowed. It disables the webview's webpage blocking and usage integration, rather than exempting individual domains. It uses private APIs and is for personal installs only. The preference was verified on iOS 26.6.1; the app stops with an error if WebKit does not expose it.
 
-The app uses `app.capricorn4412.twilight9602` and shared storage group `group.7cd82ee047dd88f7.1`. It installs separately from URL Blocker and the App Store version of Home Assistant. A separate installation requires Home Assistant sign-in and its own Always Allowed entry.
+The build signs with Adrian's team (`T3TBGN4UX7`). `Configuration/HomeAssistant.overrides.xcconfig` sets the bundle ID prefix to `com.akelly`, so the app is `com.akelly.HomeAssistant` with app group `group.com.akelly.homeassistant`. It installs separately from the App Store version, with its own sign-in and Always Allowed entry. Entitlements Apple grants only to Home Assistant's team (CarPlay, critical alerts, local push, device name, Thread credentials) are off.
 
-The iPhone build excludes the Watch app. Its provisioning profile does not grant CarPlay, critical alerts, or the local push provider entitlement. Remote push delivery with this custom identity requires separate verification.
+## Build and install
 
-## Build and sign
+Build the Release configuration. Debug builds get the `.dev` bundle ID, the developer icon, and a sign-in that fails with "Invalid redirect URI".
 
-Use Xcode with the pinned Swift packages and the committed personal configuration override. Keep vendor credentials outside the repository.
+Xcode must be signed in to the team's Apple ID (Xcode > Settings > Accounts): automatic signing registers the App IDs and attaches the app group, which an App Store Connect API key cannot do. Over SSH, run `security unlock-keychain` in the same session first, or codesign fails with `errSecInternalComponent`.
 
 ```sh
-xcodebuild -project HomeAssistant.xcodeproj -scheme App-Debug -configuration Debug -destination 'generic/platform=iOS' -derivedDataPath /tmp/homeassistant-personal-build -clonedSourcePackagesDirPath /tmp/homeassistant-packages -disableAutomaticPackageResolution -jobs 4 CLANG_MODULE_CACHE_PATH=/tmp/ha-personal-module-cache CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO ONLY_ACTIVE_ARCH=YES ARCHS=arm64 build
-uv run Tools/sign_personal_build.py '/tmp/homeassistant-personal-build/Build/Products/Debug-iphoneos/Home Assistant Δ.app' "$HOME/Library/Application Support/homeassistant-personal/signing"
+xcodebuild -project HomeAssistant.xcodeproj -scheme App-Release -configuration Release \
+  -destination generic/platform=iOS -derivedDataPath /tmp/homeassistant-personal-build \
+  -allowProvisioningUpdates DEVELOPMENT_TEAM=T3TBGN4UX7 CODE_SIGN_STYLE=Automatic \
+  CODE_SIGN_IDENTITY="Apple Development" PROVISIONING_PROFILE_SPECIFIER= build
+xcrun devicectl device install app --device <device> '/tmp/homeassistant-personal-build/Build/Products/Release-iphoneos/Home Assistant.app'
 ```
-
-The signing script prints the verified app and IPA paths. It signs embedded libraries and extensions before the app, then restores the normal keychain search list and deletes its temporary signing keychain. Signed apps, provisioning profiles, certificates, and passwords must remain outside Git.
